@@ -1,4 +1,4 @@
-/* 2027 Iowa Animal Bill Action Tracker - static front end. Reads data/bills.json. */
+/* 2027 Iowa Animal Bill Action Tracker - static front end. Reads data/bills.json and data/news.json. */
 (function () {
   "use strict";
 
@@ -217,8 +217,147 @@
     });
   }
 
+
+  // ----- News & Updates + tab routing -----
+  var news = null;
+  var TABS = ["bills", "news"];
+
+  function findBill(ref) {
+    if (!ref || !data) return null;
+    var needle = String(ref).trim().toLowerCase();
+    var bills = data.bills || [];
+    return bills.filter(function (b) { return String(b.id).toLowerCase() === needle; })[0] ||
+      bills.filter(function (b) { return String(b.number || "").toLowerCase() === needle; })[0] ||
+      bills.filter(function (b) { return String(b.prefile_id || "").toLowerCase() === needle; })[0] ||
+      null;
+  }
+
+  function newsPost(p) {
+    var html = '<article class="card post" id="post-' + esc(p.id) + '">';
+    html += '<div class="post-meta">';
+    if (p.date_ct) html += "<time>" + esc(p.date_ct) + (String(p.date_ct).indexOf("CT") === -1 ? " (CT)" : "") + "</time>";
+    if (p.category) html += '<span class="badge category">' + esc(p.category) + "</span>";
+    html += "</div>";
+    html += '<h3 class="post-title">' + esc(p.title) + "</h3>";
+    if (p.summary) html += '<p class="lede">' + esc(p.summary) + "</p>";
+    (p.body || []).forEach(function (para) { html += "<p>" + esc(para) + "</p>"; });
+    var links = "";
+    if (p.related_bill) {
+      var bill = findBill(p.related_bill);
+      var label = bill ? bill.number : p.related_bill;
+      var href = bill ? "#bills/" + encodeURIComponent(bill.id) : "#bills";
+      links += '<a class="btn secondary" href="' + esc(href) + '">View ' + esc(label) + " on the Bill Tracker</a>";
+    }
+    if (p.source && p.source.url) {
+      links += '<a class="btn secondary" href="' + esc(p.source.url) + '" target="_blank" rel="noopener">Source: ' + esc(p.source.label || "legis.iowa.gov") + "</a>";
+    }
+    if (links) html += '<div class="post-links">' + links + "</div>";
+    html += "</article>";
+    return html;
+  }
+
+  function renderNews() {
+    var list = document.getElementById("news-list");
+    if (!news) {
+      list.innerHTML = '<div class="empty">News posts could not be loaded right now. Please try again later.</div>';
+      return;
+    }
+    var posts = news.posts || [];
+    list.innerHTML = posts.length ? posts.map(newsPost).join("") : '<div class="empty">No news posts yet. Check back soon.</div>';
+    var count = document.getElementById("news-count");
+    count.textContent = String(posts.length);
+    count.hidden = false;
+    count.setAttribute("aria-label", posts.length + (posts.length === 1 ? " post" : " posts"));
+    if (news.updated_ct) document.getElementById("news-updated").textContent = "News last updated: " + news.updated_ct + ".";
+  }
+
+  function setCount(id, n, word) {
+    var el = document.getElementById(id);
+    el.textContent = String(n);
+    el.hidden = false;
+    el.setAttribute("aria-label", n + " " + word + (n === 1 ? "" : "s"));
+  }
+
+  function parseHash() {
+    var h = (location.hash || "").replace(/^#/, "");
+    try { h = decodeURIComponent(h); } catch (e) {}
+    h = h.trim();
+    if (h === "news" || h.indexOf("news/") === 0 || h.indexOf("post-") === 0) {
+      return { tab: "news", bill: null, post: h.indexOf("post-") === 0 ? h.slice(5) : (h.indexOf("news/") === 0 ? h.slice(5) : null) };
+    }
+    if (h.indexOf("bills/") === 0) return { tab: "bills", bill: h.slice(6), post: null };
+    if (h.indexOf("bill=") === 0) return { tab: "bills", bill: h.slice(5), post: null };
+    if (h && data && document.getElementById(h) && findBill(h)) return { tab: "bills", bill: h, post: null };
+    return { tab: "bills", bill: null, post: null };
+  }
+
+  function setTab(tab) {
+    var onNews = tab === "news";
+    TABS.forEach(function (t) {
+      var el = document.getElementById("tab-" + t);
+      var on = t === tab;
+      el.classList.toggle("active", on);
+      el.setAttribute("aria-selected", on ? "true" : "false");
+      el.tabIndex = on ? 0 : -1;
+    });
+    document.getElementById("panel-bills").hidden = onNews;
+    document.getElementById("panel-news").hidden = !onNews;
+    document.title = onNews ? "News & Updates | 2027 Iowa Animal Bill Action Tracker" : "2027 Iowa Animal Bill Action Tracker";
+  }
+
+  function resetFilters() {
+    state = { stance: "all", stage: "all", chamber: "all", q: "" };
+    setChip("stance-chips", "data-stance", "all");
+    setChip("stage-chips", "data-stage", "all");
+    document.getElementById("chamber").value = "all";
+    document.getElementById("search").value = "";
+  }
+
+  function jumpToBill(ref) {
+    var bill = findBill(ref);
+    if (!bill) return;
+    resetFilters();
+    render();
+    var el = document.getElementById(bill.id);
+    if (!el) return;
+    el.classList.remove("highlight");
+    void el.offsetWidth;
+    el.classList.add("highlight");
+    el.setAttribute("tabindex", "-1");
+    el.scrollIntoView({ block: "start" });
+    try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+  }
+
+  function applyRoute() {
+    var route = parseHash();
+    setTab(route.tab);
+    if (route.tab === "bills" && route.bill) {
+      setTimeout(function () { jumpToBill(route.bill); }, 0);
+    } else if (route.tab === "news" && route.post) {
+      var el = document.getElementById("post-" + route.post);
+      if (el) el.scrollIntoView({ block: "start" });
+    } else if (location.hash) {
+      window.scrollTo(0, 0);
+    }
+  }
+
+  function bindTabs() {
+    window.addEventListener("hashchange", applyRoute);
+    document.querySelector(".tablist").addEventListener("keydown", function (e) {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      var current = document.activeElement && document.activeElement.getAttribute("role") === "tab" ? document.activeElement : null;
+      if (!current) return;
+      e.preventDefault();
+      var other = current.id === "tab-bills" ? document.getElementById("tab-news") : document.getElementById("tab-bills");
+      other.focus();
+      if (location.hash !== other.getAttribute("href")) location.hash = other.getAttribute("href");
+      else applyRoute();
+    });
+  }
+
   function init() {
-    fetch("data/bills.json", { cache: "no-store" })
+    bindTabs();
+    var billsReq = fetch("data/bills.json", { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (json) {
         data = json;
@@ -226,10 +365,19 @@
         if (meta.last_updated) document.getElementById("updated").textContent = "Last updated: " + meta.last_updated + ".";
         bind();
         render();
+        setCount("bills-count", (json.bills || []).length, "bill");
       })
       .catch(function (err) {
         document.getElementById("bill-list").innerHTML = '<div class="empty">Could not load bill data (' + esc(err.message) + "). If you opened this file directly, run a local web server instead.</div>";
       });
+    var newsReq = fetch("data/news.json", { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (json) { news = json; })
+      .catch(function () { news = null; });
+    Promise.all([billsReq, newsReq]).then(function () {
+      renderNews();
+      applyRoute();
+    });
   }
 
   document.addEventListener("DOMContentLoaded", init);

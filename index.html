@@ -16,7 +16,17 @@
     </div>
   </header>
 
+  <nav class="site-tabs" aria-label="Site sections">
+    <div class="wrap">
+      <div class="tablist" role="tablist" aria-label="Site sections">
+        <a class="tab active" id="tab-bills" href="#bills" role="tab" aria-controls="panel-bills" aria-selected="true"><span class="tab-label">Bill Tracker</span> <span class="tab-count" id="bills-count" hidden></span></a>
+        <a class="tab" id="tab-news" href="#news" role="tab" aria-controls="panel-news" aria-selected="false" tabindex="-1"><span class="tab-label">News &amp; Updates</span> <span class="tab-count" id="news-count" hidden></span></a>
+      </div>
+    </div>
+  </nav>
+
   <main class="wrap">
+    <div id="panel-bills" class="panel" role="tabpanel" aria-labelledby="tab-bills">
     <section class="filters" aria-label="Filter bills">
       <div class="filter-group">
         <label for="search">Search</label>
@@ -53,7 +63,16 @@
 
     <p id="result-count" class="result-count" aria-live="polite"></p>
     <section id="bill-list" class="bill-list" aria-label="Bills"></section>
-    <noscript><p>Please turn on JavaScript to view the bill list.</p></noscript>
+    </div>
+
+    <div id="panel-news" class="panel" role="tabpanel" aria-labelledby="tab-news" hidden>
+      <div class="news-head">
+        <h2>News &amp; Updates</h2>
+        <p class="meta-line">Session updates, hearing alerts, and plain-language explainers. All dates and times are Central Time (CT). <span id="news-updated"></span></p>
+      </div>
+      <section id="news-list" class="news-list" aria-label="News posts" aria-live="polite"></section>
+    </div>
+    <noscript><p>Please turn on JavaScript to view the bill list and news posts.</p></noscript>
   </main>
 
   <footer class="site-footer">
