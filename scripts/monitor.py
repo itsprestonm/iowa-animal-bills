@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Iowa animal bill monitor for Preston Moore's 2027 Iowa Animal Bill Action Tracker.
+Iowa animal bill monitor for the 2027 Iowa Animal Bill Action Tracker.
 
 Read-only against legis.iowa.gov. It never edits data/bills.json and never publishes.
 Each run:
@@ -692,7 +692,7 @@ def main():
     L.append("")
     L.append(f"Run: {started.strftime('%A, %B %-d, %Y, %-I:%M %p')} CT. General Assembly used: {ga}. GA 92 bills live: {'yes' if live92 else 'no'}.")
     L.append("")
-    L.append("This digest is for Preston's review only. Nothing here is published automatically.")
+    L.append("This digest is for owner review only. Nothing here is published automatically.")
     L.append("")
     if log:
         L.append("## Notes")
@@ -783,7 +783,7 @@ def main():
             L.append(f"- {num}: {b['description'][:160]} (excluded by: {', '.join(b['match']['excluded_by'])})")
         L.append("")
     L.append("## Next step")
-    L.append("Preston reviews this digest and confirms stance and wording before anything is added to data/bills.json or published.")
+    L.append("The owner reviews this digest and confirms stance and wording before anything is added to data/bills.json or published.")
     with open(digest_path, "w", encoding="utf-8") as f:
         f.write("\n".join(L) + "\n")
 

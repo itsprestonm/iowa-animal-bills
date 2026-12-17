@@ -3,22 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex">
   <title>2027 Iowa Animal Bill Action Tracker</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="site-header">
     <div class="wrap">
-      <p class="eyebrow">92nd Iowa General Assembly &middot; 2027 session starts January 11, 2027</p>
+      <p class="eyebrow">92nd Iowa General Assembly &middot; convenes Monday, January 11, 2027</p>
       <h1>Iowa Animal Bill Action Tracker</h1>
-      <p class="sub">Plain-language updates on animal-related bills, and how you can take action at each stage.</p>
+      <p class="sub">Plain-language updates on animal, wildlife, and hunting bills, and how you can take action at each stage.</p>
+      <p class="sub note">Pre-filed bills are tracked as they post on <a href="https://www.legis.iowa.gov/legislation/billTracking/prefiledBills" target="_blank" rel="noopener">legis.iowa.gov</a>.</p>
     </div>
   </header>
 
   <main class="wrap">
-    <div id="example-banner" class="banner" role="note" hidden></div>
-
     <section class="filters" aria-label="Filter bills">
       <div class="filter-group">
         <label for="search">Search</label>
@@ -37,6 +35,7 @@
         <span class="label" id="stage-label">Stage</span>
         <div class="chips" role="group" aria-labelledby="stage-label" id="stage-chips">
           <button type="button" data-stage="all" class="chip active" aria-pressed="true">All</button>
+          <button type="button" data-stage="Pre-filed" class="chip" aria-pressed="false">Pre-filed</button>
           <button type="button" data-stage="Subcommittee" class="chip" aria-pressed="false">Subcommittee</button>
           <button type="button" data-stage="Committee" class="chip" aria-pressed="false">Committee</button>
           <button type="button" data-stage="Floor" class="chip" aria-pressed="false">Floor</button>
@@ -60,6 +59,7 @@
   <footer class="site-footer">
     <div class="wrap">
       <p>Official bill information: <a href="https://www.legis.iowa.gov/" target="_blank" rel="noopener">legis.iowa.gov</a>. Find your legislators: <a href="https://www.legis.iowa.gov/legislators/find" target="_blank" rel="noopener">Find Your Legislator</a>.</p>
+      <p>The 92nd Iowa General Assembly convenes Monday, January 11, 2027. Pre-filed bills are tracked as they post on legis.iowa.gov.</p>
       <p>All times are Central Time (CT). <span id="updated"></span></p>
     </div>
   </footer>

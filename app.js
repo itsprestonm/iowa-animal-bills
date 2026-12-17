@@ -73,11 +73,24 @@
     if (!s) return "";
     var past = s.active === false;
     var body = "";
-    if (key === "subcommittee" || key === "committee") {
+    if (key === "prefiled") {
+      if (s.status) body += '<div class="info"><span class="k">Status:</span> ' + esc(s.status) + "</div>";
+      body += "<h5>Sponsor</h5>";
+      body += peopleList(s.sponsors);
+      body += emailButtons(s.sponsors, bill.number + ": " + (bill.title || ""));
+      var fyl0 = (data.meta && data.meta.find_your_legislator_url) || FYL;
+      body += '<p>You can also contact your own representative and senator. Use the official <a href="' + esc(fyl0) + '" target="_blank" rel="noopener">Find Your Legislator</a> tool to look them up.</p>';
+      body += '<div class="btn-row"><a class="btn secondary" href="' + esc(fyl0) + '" target="_blank" rel="noopener">Find Your Legislator</a></div>';
+    } else if (key === "subcommittee" || key === "committee") {
+      if (s.pending) {
+        body += '<div class="info">' + esc(s.pending) + "</div>";
+        body += talking(s.talking_points);
+        return stageWrap(label, isCurrent, past, body);
+      }
       if (s.committee) body += '<p class="meta-line"><strong>Committee:</strong> ' + esc(s.committee) + "</p>";
       body += "<h5>" + (key === "subcommittee" ? "Subcommittee members" : "Committee members and leadership") + "</h5>";
       body += peopleList(s.members);
-      body += emailButtons(s.members, bill.number + ": " + (bill.title || "").replace(/^\[EXAMPLE\]\s*/, ""));
+      body += emailButtons(s.members, bill.number + ": " + (bill.title || ""));
       body += hearingInfo(s.hearing, key === "subcommittee" ? "Upcoming subcommittee hearing (CT)" : "Upcoming committee hearing or vote (CT)");
       if (key === "subcommittee" && s.public_comment) {
         var pc = s.public_comment;
@@ -87,12 +100,21 @@
         body += "</div>";
       }
     } else if (key === "floor") {
+      if (s.pending) {
+        body += '<div class="info">' + esc(s.pending) + "</div>";
+        body += talking(s.talking_points);
+        return stageWrap(label, isCurrent, past, body);
+      }
       body += '<div class="info"><span class="k">' + esc(s.chamber || bill.chamber || "") + ' floor status:</span> ' + esc(s.status || "Not on the floor yet") + "</div>";
       var fyl = (data.meta && data.meta.find_your_legislator_url) || FYL;
       body += '<p>Contact your own representative and senator. Use the official <a href="' + esc(fyl) + '" target="_blank" rel="noopener">Find Your Legislator</a> tool to look them up.</p>';
       body += '<div class="btn-row"><a class="btn" href="' + esc(fyl) + '" target="_blank" rel="noopener">Find Your Legislator</a></div>';
     }
     body += talking(s.talking_points);
+    return stageWrap(label, isCurrent, past, body);
+  }
+
+  function stageWrap(label, isCurrent, past, body) {
     return '<details class="stage' + (isCurrent ? " current" : "") + '"' + (isCurrent ? " open" : "") + ">" +
       "<summary>" + esc(label) + (isCurrent ? ' <span class="badge stage">Current stage</span>' : "") +
       (past ? ' <span class="past">(stage complete)</span>' : "") + "</summary>" +
@@ -104,7 +126,6 @@
     var html = '<article class="card" id="' + esc(bill.id) + '">';
     html += '<div class="card-top">';
     html += '<h2 class="bill-number">' + esc(bill.number) + "</h2>";
-    if (bill.example) html += '<span class="badge example">EXAMPLE DATA</span>';
     html += '<span class="badge ' + stanceClass(st) + '">' + esc(st) + "</span>";
     if (bill.stage) html += '<span class="badge stage">' + esc(bill.stage) + "</span>";
     if (bill.chamber) html += '<span class="badge chamber">' + esc(bill.chamber) + "</span>";
@@ -119,6 +140,7 @@
     }
     if (bill.stance_note) html += '<p class="meta-line">' + esc(bill.stance_note) + "</p>";
     html += '<div class="action-block"><h4>' + esc(actionHeading(st)) + "</h4>";
+    if (bill.actions && bill.actions.prefiled) html += stageDetails(bill, "prefiled", "Pre-filed", bill.stage === "Pre-filed");
     html += stageDetails(bill, "subcommittee", "Subcommittee", bill.stage === "Subcommittee");
     html += stageDetails(bill, "committee", "Committee", bill.stage === "Committee");
     html += stageDetails(bill, "floor", "Floor", bill.stage === "Floor");
@@ -201,11 +223,6 @@
       .then(function (json) {
         data = json;
         var meta = json.meta || {};
-        if (meta.example_data) {
-          var banner = document.getElementById("example-banner");
-          banner.hidden = false;
-          banner.textContent = meta.example_notice || "EXAMPLE DATA ONLY.";
-        }
         if (meta.last_updated) document.getElementById("updated").textContent = "Last updated: " + meta.last_updated + ".";
         bind();
         render();

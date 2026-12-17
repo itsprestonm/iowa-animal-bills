@@ -1,6 +1,6 @@
 # 2027 Iowa Animal Bill Action Tracker (Phase 1)
 
-Static, $0 website plus a read-only legis.iowa.gov monitor for Preston Moore. Phase 1 is built locally only. Nothing has been pushed to GitHub or published.
+Static, $0 website plus a read-only legis.iowa.gov monitor. Phase 1 is built locally only. Nothing has been pushed to GitHub or published.
 
 ## Folder structure
 
@@ -19,7 +19,7 @@ iowa-animal-bills/
     snapshot_gaNN.json       Last run's data, used to detect changes
     snapshot_gaNN_prev.json  Snapshot from the run before that
   reviews/
-    digest_YYYY-MM-DD_HHMM[_label].md   Review digest for Preston
+    digest_YYYY-MM-DD_HHMM[_label].md   Review digest for owner review
     changes_YYYY-MM-DD_HHMM[_label].json Machine-readable change list
 ```
 
@@ -60,27 +60,27 @@ Notes:
 1. Run the monitor (manually or on a schedule).
 2. Read the newest digest in reviews/. It lists new pre-filed items, new animal-related bills, stage changes, new actions, new amendments, and new subcommittee meetings.
 3. Hawkeye drafts the plain-language summary, the "How you can take action to help pass/stop this proposal" section for each stage, and "Here's what you could say (but use your own words)".
-4. Preston reviews and confirms the stance (Support / Oppose / Watch) and wording.
-5. Only after Preston's yes is the bill added or updated in data/bills.json and published.
+4. The owner reviews and confirms the stance (Support / Oppose / Watch) and wording.
+5. Only after the owner's yes is the bill added or updated in data/bills.json and published.
 
-## Publish to GitHub Pages (later, only after Preston approves)
+## Publish to GitHub Pages (later, only after the owner approves)
 
-Preston picked free GitHub Pages on his own repo. The gh CLI is installed on the box but not logged in. Do not log in or push without Preston's approval.
+The owner picked free GitHub Pages on his own repo. The gh CLI is installed on the box but not logged in. Do not log in or push without the owner's approval.
 
-1. Create a repository in Preston's GitHub account (for example `iowa-animal-bills`).
+1. Create a repository in the owner's GitHub account (for example `iowa-animal-bills`).
 2. From this folder:
    ```bash
    git init
    git add .
    git commit -m "Phase 1: Iowa Animal Bill Action Tracker"
    git branch -M main
-   git remote add origin https://github.com/<preston-account>/iowa-animal-bills.git
+   git remote add origin https://github.com/<github-account>/iowa-animal-bills.git
    git push -u origin main
    ```
 3. On GitHub: Settings > Pages > Build and deployment > Source: "Deploy from a branch", Branch: `main`, Folder: `/ (root)`. Save.
-4. The site will be at `https://<preston-account>.github.io/iowa-animal-bills/`.
+4. The site will be at `https://<github-account>.github.io/iowa-animal-bills/`.
 
-Before publishing for real, replace the EXAMPLE bills in data/bills.json. The page has `<meta name="robots" content="noindex">` so search engines skip it while it shows example data. Remove that tag when Preston wants the site indexed.
+Before publishing for real, replace the EXAMPLE bills in data/bills.json. The page has `<meta name="robots" content="noindex">` so search engines skip it while it shows example data. Remove that tag when the owner wants the site indexed.
 
 ## Data format for a bill card (data/bills.json)
 

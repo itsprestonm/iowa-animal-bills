@@ -1,5 +1,5 @@
 {
-  "_comment": "Keyword rules for the Iowa animal bill monitor (updated Dec 17, 2026 per Preston: includes all wildlife and hunting bills, and tracks HSB/SSB study bills alongside HF/SF). Matching is case-insensitive on the bill title/description.",
+  "_comment": "Keyword rules for the Iowa animal bill monitor (updated Dec 17, 2026 per owner: includes all wildlife and hunting bills, and tracks HSB/SSB study bills alongside HF/SF). Matching is case-insensitive on the bill title/description.",
   "categories": {
     "companion animals": [
       "companion animal",

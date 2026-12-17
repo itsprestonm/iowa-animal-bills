@@ -33,6 +33,8 @@ a { color: var(--brand-dark); }
 .site-header h1 { margin: 4px 0 6px; font-size: clamp(1.5rem, 4vw, 2.2rem); line-height: 1.2; }
 .site-header .eyebrow { margin: 0; font-size: .85rem; opacity: .9; letter-spacing: .02em; }
 .site-header .sub { margin: 0; opacity: .95; }
+.site-header .note { margin-top: 4px; font-size: .9rem; opacity: .9; }
+.site-header .note a { color: #fff; }
 
 main.wrap { padding: 20px 0 40px; }
 
@@ -98,6 +100,7 @@ input[type="search"], select {
 .badge.oppose { background: var(--oppose-bg); color: var(--oppose); }
 .badge.watch { background: var(--watch-bg); color: var(--watch); }
 .badge.example { background: var(--example-bg); color: var(--example); border: 1px dashed #b8a8e6; }
+.badge.pre-filed { background: #e8eef7; color: #23487a; }
 .badge.stage { background: #eef1ee; color: #3c4741; }
 .badge.chamber { background: #eef1ee; color: #3c4741; }
 .card h3.title { margin: 10px 0 6px; font-size: 1.08rem; }
