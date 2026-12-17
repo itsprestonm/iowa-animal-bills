@@ -1,0 +1,240 @@
+{
+  "meta": {
+    "site_title": "2027 Iowa Animal Bill Action Tracker",
+    "session": "92nd General Assembly (2027 session)",
+    "session_start": "January 11, 2027",
+    "example_data": true,
+    "example_notice": "EXAMPLE DATA ONLY. The bills, members, emails, dates, and statuses on this page are made up to show how the tracker will look. They are not real 2027 bills. Replace them only after Preston confirms the real bill content.",
+    "find_your_legislator_url": "https://www.legis.iowa.gov/legislators/find",
+    "last_updated": "December 17, 2026 (CT)"
+  },
+  "bills": [
+    {
+      "id": "example-support-1",
+      "example": true,
+      "number": "EXAMPLE HF 0001",
+      "chamber": "House",
+      "title": "[EXAMPLE] Tougher standards for commercial dog and cat breeders (puppy mills)",
+      "official_url": "https://www.legis.iowa.gov/legislation/findLegislation/allbills?ga=92",
+      "official_url_note": "Placeholder link to the legis.iowa.gov All Bills page. A real bill will link to its own BillBook page.",
+      "summary": "EXAMPLE: This sample bill would set tougher care and inspection standards for commercial dog and cat breeders, aimed at puppy mills. It would not add new reporting or paperwork requirements for shelters or rescues.",
+      "status": "EXAMPLE: In House subcommittee, hearing scheduled",
+      "stage": "Subcommittee",
+      "stance": "Support",
+      "stance_note": "EXAMPLE stance for preview only. Preston sets the real stance.",
+      "last_action": "EXAMPLE: Subcommittee assigned",
+      "last_action_date": "EXAMPLE date",
+      "actions": {
+        "subcommittee": {
+          "active": true,
+          "committee": "[Example House Committee]",
+          "members": [
+            {
+              "name": "[Example Chair 1]",
+              "role": "Chair",
+              "party_district": "[Example party, district]",
+              "email": "[example.member1@legis.iowa.gov]",
+              "email_status": "placeholder"
+            },
+            {
+              "name": "[Example Member 2]",
+              "role": "Member",
+              "party_district": "[Example party, district]",
+              "email": "[example.member2@legis.iowa.gov]",
+              "email_status": "placeholder"
+            },
+            {
+              "name": "[Example Member 3]",
+              "role": "Member",
+              "party_district": "[Example party, district]",
+              "email": "[example.member3@legis.iowa.gov]",
+              "email_status": "placeholder"
+            }
+          ],
+          "hearing": {
+            "date_time_ct": "EXAMPLE: Tuesday, January 26, 2027, 12:00 PM CT",
+            "location": "EXAMPLE: Room 000, State Capitol",
+            "meeting_url": "",
+            "note": "EXAMPLE hearing. Real hearings will show the official date, time (CT), and location from legis.iowa.gov."
+          },
+          "public_comment": {
+            "open": true,
+            "url": "",
+            "note": "EXAMPLE: public comment shown as open. Real cards link to the official meeting public comment page when one is posted."
+          },
+          "talking_points": [
+            "EXAMPLE: I support EXAMPLE HF 0001 because it would be tougher on puppy mills.",
+            "EXAMPLE: Stronger breeder standards help dogs and cats and the families who adopt them.",
+            "EXAMPLE: Please move this bill out of subcommittee."
+          ]
+        },
+        "committee": {
+          "active": true,
+          "committee": "[Example House Committee]",
+          "members": [
+            {
+              "name": "[Example Chair 1]",
+              "role": "Chair",
+              "party_district": "[Example party, district]",
+              "email": "[example.member1@legis.iowa.gov]",
+              "email_status": "placeholder"
+            },
+            {
+              "name": "[Example Vice Chair 4]",
+              "role": "Vice Chair",
+              "party_district": "[Example party, district]",
+              "email": "[example.member4@legis.iowa.gov]",
+              "email_status": "placeholder"
+            },
+            {
+              "name": "[Example Ranking Member 5]",
+              "role": "Ranking Member",
+              "party_district": "[Example party, district]",
+              "email": "[example.member5@legis.iowa.gov]",
+              "email_status": "placeholder"
+            },
+            {
+              "name": "[Example Member 6]",
+              "role": "Member",
+              "party_district": "[Example party, district]",
+              "email": "[example.member6@legis.iowa.gov]",
+              "email_status": "placeholder"
+            }
+          ],
+          "hearing": {
+            "date_time_ct": "EXAMPLE: Not yet scheduled",
+            "location": "",
+            "meeting_url": "",
+            "note": "EXAMPLE committee stage preview."
+          },
+          "talking_points": [
+            "EXAMPLE: Please support EXAMPLE HF 0001 in committee.",
+            "EXAMPLE: This bill targets puppy mills and does not add new burdens on shelters or rescues."
+          ]
+        },
+        "floor": {
+          "active": true,
+          "chamber": "House",
+          "status": "EXAMPLE: Not yet on the House floor calendar",
+          "talking_points": [
+            "EXAMPLE: Please vote yes on EXAMPLE HF 0001.",
+            "EXAMPLE: Please ask leadership to bring it up for a vote."
+          ]
+        }
+      }
+    },
+    {
+      "id": "example-oppose-1",
+      "example": true,
+      "number": "EXAMPLE SF 0002",
+      "chamber": "Senate",
+      "title": "[EXAMPLE] Limits on local rules for community cats",
+      "official_url": "https://www.legis.iowa.gov/legislation/findLegislation/allbills?ga=92",
+      "official_url_note": "Placeholder link to the legis.iowa.gov All Bills page. A real bill will link to its own BillBook page.",
+      "summary": "EXAMPLE: This sample bill would limit how cities and counties can manage community cats, which could make it harder for local trap-neuter-return programs to operate.",
+      "status": "EXAMPLE: Passed Senate subcommittee, awaiting Senate committee",
+      "stage": "Committee",
+      "stance": "Oppose",
+      "stance_note": "EXAMPLE stance for preview only. Preston sets the real stance.",
+      "last_action": "EXAMPLE: Subcommittee recommends passage",
+      "last_action_date": "EXAMPLE date",
+      "actions": {
+        "subcommittee": {
+          "active": false,
+          "committee": "[Example Senate Committee]",
+          "members": [
+            {
+              "name": "[Example Chair 7]",
+              "role": "Chair",
+              "party_district": "[Example party, district]",
+              "email": "[example.member7@legis.iowa.gov]",
+              "email_status": "placeholder"
+            },
+            {
+              "name": "[Example Member 8]",
+              "role": "Member",
+              "party_district": "[Example party, district]",
+              "email": "[example.member8@legis.iowa.gov]",
+              "email_status": "placeholder"
+            },
+            {
+              "name": "[Example Member 9]",
+              "role": "Member",
+              "party_district": "[Example party, district]",
+              "email": "[example.member9@legis.iowa.gov]",
+              "email_status": "placeholder"
+            }
+          ],
+          "hearing": {
+            "date_time_ct": "EXAMPLE: Hearing held (past)",
+            "location": "EXAMPLE: Senate Lounge",
+            "meeting_url": "",
+            "note": "EXAMPLE: subcommittee stage is complete."
+          },
+          "public_comment": {
+            "open": false,
+            "url": "",
+            "note": "EXAMPLE: public comment closed."
+          },
+          "talking_points": [
+            "EXAMPLE: I oppose EXAMPLE SF 0002 because it could hurt local community cat programs."
+          ]
+        },
+        "committee": {
+          "active": true,
+          "committee": "[Example Senate Committee]",
+          "members": [
+            {
+              "name": "[Example Chair 7]",
+              "role": "Chair",
+              "party_district": "[Example party, district]",
+              "email": "[example.member7@legis.iowa.gov]",
+              "email_status": "placeholder"
+            },
+            {
+              "name": "[Example Vice Chair 10]",
+              "role": "Vice Chair",
+              "party_district": "[Example party, district]",
+              "email": "[example.member10@legis.iowa.gov]",
+              "email_status": "placeholder"
+            },
+            {
+              "name": "[Example Ranking Member 11]",
+              "role": "Ranking Member",
+              "party_district": "[Example party, district]",
+              "email": "[example.member11@legis.iowa.gov]",
+              "email_status": "placeholder"
+            },
+            {
+              "name": "[Example Member 12]",
+              "role": "Member",
+              "party_district": "[Example party, district]",
+              "email": "[example.member12@legis.iowa.gov]",
+              "email_status": "placeholder"
+            }
+          ],
+          "hearing": {
+            "date_time_ct": "EXAMPLE: Thursday, February 4, 2027, 3:00 PM CT",
+            "location": "EXAMPLE: Room 000, State Capitol",
+            "meeting_url": "",
+            "note": "EXAMPLE committee meeting."
+          },
+          "talking_points": [
+            "EXAMPLE: Please vote no on EXAMPLE SF 0002 in committee.",
+            "EXAMPLE: Community cat programs are an effective way for local groups to manage cat populations.",
+            "EXAMPLE: Local communities should keep the ability to run these programs."
+          ]
+        },
+        "floor": {
+          "active": true,
+          "chamber": "Senate",
+          "status": "EXAMPLE: Not yet on the Senate floor calendar",
+          "talking_points": [
+            "EXAMPLE: Please vote no on EXAMPLE SF 0002.",
+            "EXAMPLE: Please ask that the bill not be brought up for a floor vote."
+          ]
+        }
+      }
+    }
+  ]
+}

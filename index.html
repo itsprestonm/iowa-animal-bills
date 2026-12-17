@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>2027 Iowa Animal Bill Action Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <p class="eyebrow">92nd Iowa General Assembly &middot; 2027 session starts January 11, 2027</p>
+      <h1>Iowa Animal Bill Action Tracker</h1>
+      <p class="sub">Plain-language updates on animal-related bills, and how you can take action at each stage.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="example-banner" class="banner" role="note" hidden></div>
+
+    <section class="filters" aria-label="Filter bills">
+      <div class="filter-group">
+        <label for="search">Search</label>
+        <input id="search" type="search" placeholder="Bill number, topic, or keyword">
+      </div>
+      <div class="filter-group">
+        <span class="label" id="stance-label">Stance</span>
+        <div class="chips" role="group" aria-labelledby="stance-label" id="stance-chips">
+          <button type="button" data-stance="all" class="chip active" aria-pressed="true">All</button>
+          <button type="button" data-stance="Support" class="chip" aria-pressed="false">Support</button>
+          <button type="button" data-stance="Oppose" class="chip" aria-pressed="false">Oppose</button>
+          <button type="button" data-stance="Watch" class="chip" aria-pressed="false">Watch</button>
+        </div>
+      </div>
+      <div class="filter-group">
+        <span class="label" id="stage-label">Stage</span>
+        <div class="chips" role="group" aria-labelledby="stage-label" id="stage-chips">
+          <button type="button" data-stage="all" class="chip active" aria-pressed="true">All</button>
+          <button type="button" data-stage="Subcommittee" class="chip" aria-pressed="false">Subcommittee</button>
+          <button type="button" data-stage="Committee" class="chip" aria-pressed="false">Committee</button>
+          <button type="button" data-stage="Floor" class="chip" aria-pressed="false">Floor</button>
+        </div>
+      </div>
+      <div class="filter-group">
+        <label for="chamber">Chamber</label>
+        <select id="chamber">
+          <option value="all">Both</option>
+          <option value="House">House</option>
+          <option value="Senate">Senate</option>
+        </select>
+      </div>
+    </section>
+
+    <p id="result-count" class="result-count" aria-live="polite"></p>
+    <section id="bill-list" class="bill-list" aria-label="Bills"></section>
+    <noscript><p>Please turn on JavaScript to view the bill list.</p></noscript>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Official bill information: <a href="https://www.legis.iowa.gov/" target="_blank" rel="noopener">legis.iowa.gov</a>. Find your legislators: <a href="https://www.legis.iowa.gov/legislators/find" target="_blank" rel="noopener">Find Your Legislator</a>.</p>
+      <p>All times are Central Time (CT). <span id="updated"></span></p>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
