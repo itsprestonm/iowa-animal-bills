@@ -229,3 +229,59 @@ details.stage.current { border-color: #9fd3bb; box-shadow: inset 3px 0 0 var(--b
   background: #f3f7f4; border-left: 4px solid var(--brand, #2f7d5b); border-radius: 6px; color: var(--ink);
 }
 .recent-update .filed-date { color: var(--muted); }
+
+/* Collapsible "How you can take action" section on each bill card */
+details.action-details {
+  margin-top: 16px;
+  border: 1px solid #cfe0d6;
+  border-radius: 12px;
+  background: #f7faf8;
+  overflow: hidden;
+}
+details.action-details[open] { background: #fbfcfa; border-color: #9fd3bb; }
+details.action-details > summary.action-summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  font-weight: 700;
+  font-size: 1.02rem;
+  color: var(--brand-dark);
+  user-select: none;
+  -webkit-user-select: none;
+}
+details.action-details > summary.action-summary::-webkit-details-marker { display: none; }
+details.action-details > summary.action-summary::marker { content: ""; }
+details.action-details > summary.action-summary:hover { background: #eef5f1; }
+details.action-details > summary.action-summary:focus-visible {
+  outline: 3px solid #9fd3bb;
+  outline-offset: -3px;
+}
+.action-summary-text { flex: 1 1 auto; min-width: 0; }
+.action-chevron {
+  flex: 0 0 auto;
+  width: 10px;
+  height: 10px;
+  border-right: 2.5px solid var(--brand);
+  border-bottom: 2.5px solid var(--brand);
+  transform: rotate(45deg);
+  transition: transform .2s ease;
+  margin-top: -4px;
+  margin-right: 4px;
+}
+details.action-details[open] > summary .action-chevron {
+  transform: rotate(-135deg);
+  margin-top: 4px;
+}
+details.action-details[open] > summary.action-summary { border-bottom: 1px solid var(--line); }
+details.action-details .action-block { margin-top: 0; border-top: 0; padding: 10px 12px 12px; }
+@media (prefers-reduced-motion: reduce) {
+  .action-chevron { transition: none; }
+}
+@media (max-width: 520px) {
+  details.action-details > summary.action-summary { padding: 12px; font-size: .98rem; }
+  details.action-details .action-block { padding: 8px 8px 10px; }
+}

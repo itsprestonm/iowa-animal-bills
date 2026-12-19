@@ -210,12 +210,12 @@
         (bill.official_url_note ? " <span>(" + esc(bill.official_url_note) + ")</span>" : "") + "</p>";
     }
     if (bill.stance_note) html += '<p class="meta-line">' + esc(bill.stance_note) + "</p>";
-    html += '<div class="action-block"><h4>' + esc(actionHeading(st)) + "</h4>";
+    html += '<details class="action-details"><summary class="action-summary"><span class="action-summary-text">' + esc(actionHeading(st)) + '</span><span class="action-chevron" aria-hidden="true"></span></summary><div class="action-block">';
     if (bill.actions && bill.actions.prefiled) html += stageDetails(bill, "prefiled", "Pre-filed", bill.stage === "Pre-filed");
     html += stageDetails(bill, "subcommittee", "Subcommittee", bill.stage === "Subcommittee");
     html += stageDetails(bill, "committee", "Committee", bill.stage === "Committee");
     html += stageDetails(bill, "floor", "Floor", bill.stage === "Floor");
-    html += "</div></article>";
+    html += "</div></details></article>";
     return html;
   }
 
