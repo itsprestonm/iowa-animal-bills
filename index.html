@@ -59,6 +59,15 @@
           <option value="Senate">Senate</option>
         </select>
       </div>
+      <div class="filter-group">
+        <label for="sort">Sort by</label>
+        <select id="sort">
+          <option value="updated-desc" selected>Most recent update (newest first)</option>
+          <option value="filed-desc">File date (newest first)</option>
+          <option value="filed-asc">File date (oldest first)</option>
+          <option value="status">Bill status (Floor, Committee, Subcommittee, Pre-filed)</option>
+        </select>
+      </div>
     </section>
 
     <p id="result-count" class="result-count" aria-live="polite"></p>

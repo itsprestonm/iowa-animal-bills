@@ -1,5 +1,5 @@
 {
-  "_comment": "Keyword rules for the Iowa animal bill monitor (updated Dec 17, 2026 per owner: includes all wildlife and hunting bills, and tracks HSB/SSB study bills alongside HF/SF). Matching is case-insensitive on the bill title/description.",
+  "_comment": "Keyword rules for the Iowa animal bill monitor (updated Dec 17, 2026 per owner: includes all wildlife and hunting bills, and tracks HSB/SSB study bills alongside HF/SF). Matching is case-insensitive on the bill title/description. Updated Dec 18, 2026: added a dog bite/dangerous dogs category covering dog bite, dog attack, dangerous/vicious/aggressive dog, and bite liability terms.",
   "categories": {
     "companion animals": [
       "companion animal",
@@ -136,6 +136,36 @@
       "leghold",
       "hound",
       "hounds"
+    ],
+    "dog bite/dangerous dogs": [
+      "dog bite",
+      "dog bites",
+      "dog-bite",
+      "dog attack",
+      "dog attacks",
+      "bitten by a dog",
+      "dangerous dog",
+      "dangerous dogs",
+      "vicious dog",
+      "vicious dogs",
+      "potentially dangerous dog",
+      "potentially dangerous dogs",
+      "aggressive dog",
+      "aggressive dogs",
+      "dangerous animal",
+      "dangerous animals",
+      "vicious animal",
+      "vicious animals",
+      "animal bite",
+      "animal bites",
+      "animal attack",
+      "canine attack",
+      "bite liability",
+      "dog bite liability",
+      "one-bite",
+      "one bite rule",
+      "dog quarantine",
+      "dangerous dog registry"
     ]
   },
   "strong_categories": [
@@ -145,7 +175,8 @@
     "puppy mills/breeders",
     "community cats",
     "breed-specific legislation",
-    "exotics/wildlife"
+    "exotics/wildlife",
+    "dog bite/dangerous dogs"
   ],
   "exclude": [
     "animal feeding operation",

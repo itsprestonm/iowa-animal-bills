@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  var state = { stance: "all", stage: "all", chamber: "all", q: "" };
+  var state = { stance: "all", stage: "all", chamber: "all", q: "", sort: "updated-desc" };
   var data = null;
   var FYL = "https://www.legis.iowa.gov/legislators/find";
 
@@ -121,6 +121,76 @@
       '<div class="stage-body">' + body + "</div></details>";
   }
 
+
+  // ----- Dates, most recent update, and sorting -----
+  var MONTHS = { january: 1, february: 2, march: 3, april: 4, may: 5, june: 6, july: 7, august: 8, september: 9, october: 10, november: 11, december: 12 };
+  var MONTH_NAMES = ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+  function isoDate(bill, isoKey, textKey) {
+    var iso = bill[isoKey];
+    if (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
+    var m = /^([A-Za-z]+)\s+(\d{1,2}),\s+(\d{4})$/.exec(String(bill[textKey] || "").trim());
+    if (m && MONTHS[m[1].toLowerCase()]) {
+      var mo = MONTHS[m[1].toLowerCase()];
+      return m[3] + "-" + (mo < 10 ? "0" : "") + mo + "-" + (Number(m[2]) < 10 ? "0" : "") + Number(m[2]);
+    }
+    return "";
+  }
+
+  function readableDate(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+    return m ? MONTH_NAMES[Number(m[2])] + " " + Number(m[3]) + ", " + m[1] : "";
+  }
+
+  function recentUpdateHtml(bill) {
+    var iso = isoDate(bill, "last_action_date_iso", "last_action_date");
+    var filed = isoDate(bill, "filed_date", "");
+    var html = '<p class="recent-update"><strong>Most recent update:</strong> ';
+    if (iso) html += '<time datetime="' + esc(iso) + '">' + esc(readableDate(iso)) + "</time> (" + esc(iso) + ")";
+    else html += "Date not posted";
+    if (bill.last_action) html += " &middot; " + esc(bill.last_action);
+    if (filed) html += '<span class="filed-date"> &middot; Filed: <time datetime="' + esc(filed) + '">' + esc(readableDate(filed)) + "</time></span>";
+    return html + "</p>";
+  }
+
+  var STAGE_ORDER = { "Floor": 0, "Committee": 1, "Subcommittee": 2, "Introduced": 3, "Pre-filed": 4 };
+
+  function billLabel(b) { return String(b.number || b.id || ""); }
+
+  function sortBills(bills) {
+    var mode = state.sort || "updated-desc";
+    var list = bills.slice();
+    list.sort(function (a, b) {
+      var r = 0;
+      if (mode === "filed-desc" || mode === "filed-asc") {
+        var fa = isoDate(a, "filed_date", ""), fb = isoDate(b, "filed_date", "");
+        if (!fa && fb) return 1;
+        if (fa && !fb) return -1;
+        r = fa === fb ? 0 : (fa < fb ? -1 : 1);
+        if (mode === "filed-desc") r = -r;
+      } else if (mode === "status") {
+        var sa = STAGE_ORDER.hasOwnProperty(a.stage) ? STAGE_ORDER[a.stage] : 9;
+        var sb = STAGE_ORDER.hasOwnProperty(b.stage) ? STAGE_ORDER[b.stage] : 9;
+        r = sa - sb;
+        if (!r) {
+          var ua = isoDate(a, "last_action_date_iso", "last_action_date"), ub = isoDate(b, "last_action_date_iso", "last_action_date");
+          r = ua === ub ? 0 : (ua < ub ? 1 : -1);
+        }
+      } else {
+        var na = isoDate(a, "last_action_date_iso", "last_action_date"), nb = isoDate(b, "last_action_date_iso", "last_action_date");
+        if (!na && nb) return 1;
+        if (na && !nb) return -1;
+        r = na === nb ? 0 : (na < nb ? 1 : -1);
+      }
+      if (!r) {
+        var ja = String(a.jurisdiction || ""), jb = String(b.jurisdiction || "");
+        r = ja.localeCompare(jb);
+      }
+      return r || billLabel(a).localeCompare(billLabel(b), undefined, { numeric: true });
+    });
+    return list;
+  }
+
   function card(bill) {
     var st = bill.stance || "Watch";
     var html = '<article class="card" id="' + esc(bill.id) + '">';
@@ -132,6 +202,7 @@
     html += "</div>";
     html += '<h3 class="title">' + esc(bill.title) + "</h3>";
     html += '<p class="summary">' + esc(bill.summary) + "</p>";
+    html += recentUpdateHtml(bill);
     html += '<p class="meta-line"><strong>Status:</strong> ' + esc(bill.status || "") + "</p>";
     if (bill.last_action) html += '<p class="meta-line"><strong>Last action:</strong> ' + esc(bill.last_action) + (bill.last_action_date ? " (" + esc(bill.last_action_date) + ")" : "") + "</p>";
     if (bill.official_url) {
@@ -161,7 +232,7 @@
 
   function render() {
     var list = document.getElementById("bill-list");
-    var bills = (data.bills || []).filter(matches);
+    var bills = sortBills((data.bills || []).filter(matches));
     list.innerHTML = bills.length ? bills.map(card).join("") :
       '<div class="empty">No bills match these filters.</div>';
     document.getElementById("result-count").textContent =
@@ -210,6 +281,7 @@
       state.stage = b.getAttribute("data-stage"); setChip("stage-chips", "data-stage", state.stage); render();
     });
     document.getElementById("chamber").addEventListener("change", function (e) { state.chamber = e.target.value; render(); });
+    document.getElementById("sort").addEventListener("change", function (e) { state.sort = e.target.value; render(); });
     document.getElementById("search").addEventListener("input", function (e) { state.q = e.target.value.trim().toLowerCase(); render(); });
     document.getElementById("bill-list").addEventListener("click", function (e) {
       var b = e.target.closest("[data-copy]"); if (!b) return;
@@ -306,7 +378,7 @@
   }
 
   function resetFilters() {
-    state = { stance: "all", stage: "all", chamber: "all", q: "" };
+    state = { stance: "all", stage: "all", chamber: "all", q: "", sort: state.sort };
     setChip("stance-chips", "data-stance", "all");
     setChip("stage-chips", "data-stage", "all");
     document.getElementById("chamber").value = "all";

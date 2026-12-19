@@ -222,3 +222,10 @@ details.stage.current { border-color: #9fd3bb; box-shadow: inset 3px 0 0 var(--b
   100% { box-shadow: var(--shadow); }
 }
 .card { scroll-margin-top: 64px; }
+
+/* Most recent update line on each bill card */
+.recent-update {
+  margin: 8px 0 6px; padding: 8px 12px; font-size: .95rem;
+  background: #f3f7f4; border-left: 4px solid var(--brand, #2f7d5b); border-radius: 6px; color: var(--ink);
+}
+.recent-update .filed-date { color: var(--muted); }
