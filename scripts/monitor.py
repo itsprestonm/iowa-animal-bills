@@ -2,7 +2,7 @@
 """
 Iowa animal bill monitor for the 2027 Iowa Animal Bill Action Tracker.
 
-Read-only against legis.iowa.gov. It never edits data/bills.json and never publishes.
+Read-only against legis.iowa.gov. It never edits the private bills.json and never publishes.
 Each run:
   1. Pulls pre-filed bills, all bills, the newly filed bills / amendments / subcommittee
      meeting RSS feeds, legislator directories (emails), and committee lists.
@@ -36,6 +36,21 @@ from zoneinfo import ZoneInfo
 
 BASE = "https://www.legis.iowa.gov"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Plaintext bill data is kept outside the repo because the published site is encrypted.
+PRIVATE_DATA = os.environ.get(
+    "IOWA_BILLS_PRIVATE_DIR",
+    os.path.join(os.path.dirname(ROOT), ".private", os.path.basename(ROOT), "data"),
+)
+BILLS = os.path.join(PRIVATE_DATA, "bills.json")
+
+
+def load_published_bills():
+    """Read the private plaintext bills.json (outside the repo), if present."""
+    try:
+        with open(BILLS, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
 CT = ZoneInfo("America/Chicago")
 UA = "IowaAnimalBillMonitor/0.1 (read-only tracker; contact site owner)"
 DELAY = 0.6  # polite pause between requests, seconds
@@ -783,7 +798,7 @@ def main():
             L.append(f"- {num}: {b['description'][:160]} (excluded by: {', '.join(b['match']['excluded_by'])})")
         L.append("")
     L.append("## Next step")
-    L.append("The owner reviews this digest and confirms stance and wording before anything is added to data/bills.json or published.")
+    L.append("The owner reviews this digest and confirms stance and wording before anything is added to the private bills.json or published.")
     with open(digest_path, "w", encoding="utf-8") as f:
         f.write("\n".join(L) + "\n")
 

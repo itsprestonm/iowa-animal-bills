@@ -3,3 +3,5 @@ reviews/
 __pycache__/
 *.pyc
 .DS_Store
+data/bills.json
+data/news.json

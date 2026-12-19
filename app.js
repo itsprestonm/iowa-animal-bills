@@ -1,4 +1,4 @@
-/* 2027 Iowa Animal Bill Action Tracker - static front end. Reads data/bills.json and data/news.json. */
+/* 2027 Iowa Animal Bill Action Tracker - static front end. Decrypts data/tracker.enc.json in the browser after the password is entered. */
 (function () {
   "use strict";
 
@@ -427,30 +427,160 @@
     });
   }
 
-  function init() {
+  function startTracker(payload) {
+    var app = document.getElementById("app-template");
+    var frag = app.content.cloneNode(true);
+    var lock = document.getElementById("lock-screen");
+    if (lock) lock.remove();
+    document.body.insertBefore(frag, document.getElementById("toast"));
+    document.body.classList.remove("locked");
+    document.title = "2027 Iowa Animal Bill Action Tracker";
+    var lockBtn = document.getElementById("lock-btn");
+    if (lockBtn) lockBtn.addEventListener("click", lockNow);
+
     bindTabs();
-    var billsReq = fetch("data/bills.json", { cache: "no-store" })
-      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-      .then(function (json) {
-        data = json;
-        var meta = json.meta || {};
-        if (meta.last_updated) document.getElementById("updated").textContent = "Last updated: " + meta.last_updated + ".";
-        bind();
-        render();
-        setCount("bills-count", (json.bills || []).length, "bill");
-      })
-      .catch(function (err) {
-        document.getElementById("bill-list").innerHTML = '<div class="empty">Could not load bill data (' + esc(err.message) + "). If you opened this file directly, run a local web server instead.</div>";
+    try {
+      data = payload.bills;
+      var meta = data.meta || {};
+      if (meta.last_updated) document.getElementById("updated").textContent = "Last updated: " + meta.last_updated + ".";
+      bind();
+      render();
+      setCount("bills-count", (data.bills || []).length, "bill");
+    } catch (err) {
+      document.getElementById("bill-list").innerHTML = '<div class="empty">Could not load bill data.</div>';
+    }
+    news = payload.news || null;
+    renderNews();
+    applyRoute();
+  }
+
+  /* ---------- Password protection (Web Crypto: PBKDF2-SHA-256 + AES-GCM-256) ---------- */
+  var STORE_KEY = "iowa.tracker.unlockKey.v1";
+  var AAD = new TextEncoder().encode("tracker.enc.json.v1");
+  var envelopePromise = null;
+
+  function b64ToBytes(s) {
+    var bin = atob(s);
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function bytesToB64(buf) {
+    var bytes = new Uint8Array(buf);
+    var bin = "";
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+  function loadEnvelope() {
+    if (!envelopePromise) {
+      envelopePromise = fetch("data/tracker.enc.json", { cache: "no-store" }).then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
       });
-    var newsReq = fetch("data/news.json", { cache: "no-store" })
-      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-      .then(function (json) { news = json; })
-      .catch(function () { news = null; });
-    Promise.all([billsReq, newsReq]).then(function () {
-      renderNews();
-      applyRoute();
+    }
+    return envelopePromise;
+  }
+  function deriveKey(password, env) {
+    return crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"])
+      .then(function (base) {
+        return crypto.subtle.deriveKey(
+          { name: "PBKDF2", salt: b64ToBytes(env.salt), iterations: env.iterations, hash: "SHA-256" },
+          base, { name: "AES-GCM", length: 256 }, true, ["decrypt"]);
+      });
+  }
+  function importRawKey(b64) {
+    return crypto.subtle.importKey("raw", b64ToBytes(b64), { name: "AES-GCM", length: 256 }, true, ["decrypt"]);
+  }
+  function decryptWith(key, env) {
+    return crypto.subtle.decrypt({ name: "AES-GCM", iv: b64ToBytes(env.iv), additionalData: AAD }, key, b64ToBytes(env.ct))
+      .then(function (pt) { return JSON.parse(new TextDecoder().decode(pt)); });
+  }
+  function readStored() {
+    var stores = [];
+    try { stores.push(sessionStorage); } catch (e) { /* storage unavailable */ }
+    try { stores.push(localStorage); } catch (e) { /* storage unavailable */ }
+    for (var i = 0; i < stores.length; i++) {
+      try {
+        var v = stores[i].getItem(STORE_KEY);
+        if (v) return JSON.parse(v);
+      } catch (e) { /* ignore */ }
+    }
+    return null;
+  }
+  function saveStored(record, remember) {
+    clearStored();
+    try {
+      (remember ? localStorage : sessionStorage).setItem(STORE_KEY, JSON.stringify(record));
+    } catch (e) { /* storage unavailable; unlock still works for this page view */ }
+  }
+  function clearStored() {
+    try { sessionStorage.removeItem(STORE_KEY); } catch (e) { /* ignore */ }
+    try { localStorage.removeItem(STORE_KEY); } catch (e) { /* ignore */ }
+  }
+  function lockNow() {
+    clearStored();
+    location.reload();
+  }
+  function setLockError(msg) {
+    var el = document.getElementById("lock-error");
+    if (el) el.textContent = msg || "";
+  }
+  function bindLockForm() {
+    var form = document.getElementById("lock-form");
+    if (!form) return;
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var input = document.getElementById("lock-password");
+      var btn = document.getElementById("unlock-btn");
+      var remember = document.getElementById("lock-remember").checked;
+      var password = input.value;
+      setLockError("");
+      if (!password) { setLockError("Incorrect password. Please try again."); input.focus(); return; }
+      if (!window.crypto || !crypto.subtle) { setLockError("This browser cannot unlock this page. Please use a current browser."); return; }
+      btn.disabled = true;
+      var env;
+      loadEnvelope().then(function (loaded) {
+        env = loaded;
+        return deriveKey(password, env);
+      }).then(function (key) {
+        return decryptWith(key, env).then(function (payload) {
+          return crypto.subtle.exportKey("raw", key).then(function (raw) {
+            saveStored({ salt: env.salt, key: bytesToB64(raw) }, remember);
+            input.value = "";
+            startTracker(payload);
+          });
+        });
+      }).catch(function (err) {
+        btn.disabled = false;
+        if (err && /^HTTP|Failed to fetch|NetworkError/i.test(err.message || "")) {
+          setLockError("Could not load the page data. Please refresh and try again.");
+        } else {
+          setLockError("Incorrect password. Please try again.");
+        }
+        input.select();
+      });
+    });
+    var input = document.getElementById("lock-password");
+    if (input) input.focus();
+  }
+  function init() {
+    if (!window.crypto || !crypto.subtle) {
+      bindLockForm();
+      setLockError("This browser cannot unlock this page. Please use a current browser.");
+      return;
+    }
+    var stored = readStored();
+    if (!stored || !stored.key) { bindLockForm(); return; }
+    loadEnvelope().then(function (env) {
+      if (stored.salt !== env.salt) throw new Error("stale key");
+      return importRawKey(stored.key).then(function (key) { return decryptWith(key, env); });
+    }).then(function (payload) {
+      startTracker(payload);
+    }).catch(function () {
+      clearStored();
+      bindLockForm();
     });
   }
 
-  document.addEventListener("DOMContentLoaded", init);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
